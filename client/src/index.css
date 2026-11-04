@@ -2066,3 +2066,103 @@ label {
   padding: 4px 8px;
   font-size: 13px;
 }
+
+/* Project page: the schedule strip and notes. */
+.schedule-strip {
+  margin-bottom: 16px;
+}
+
+.schedule-track {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.schedule-track::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 7px;
+  height: 2px;
+  background: var(--border);
+}
+
+.schedule-milestone {
+  position: relative;
+  flex: 1 0 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  color: var(--text);
+}
+
+.schedule-milestone:hover .schedule-name {
+  text-decoration: underline;
+}
+
+.schedule-dot {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  background: var(--surface);
+}
+
+.schedule-name {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.schedule-date {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.schedule-when {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.schedule-complete .schedule-dot {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.schedule-complete .schedule-when {
+  color: var(--success);
+}
+
+.schedule-overdue .schedule-dot {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.schedule-overdue .schedule-when {
+  color: var(--danger);
+}
+
+.schedule-next .schedule-dot {
+  background: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.schedule-next .schedule-when {
+  color: var(--primary);
+}
+
+.schedule-notes {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

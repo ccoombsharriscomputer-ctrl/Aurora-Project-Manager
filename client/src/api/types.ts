@@ -199,6 +199,7 @@ export interface Project {
   teamSupportTicketNumber: string | null;
   teamSupportCustomerId: string | null;
   teamSupportCustomerName: string | null;
+  scheduleNotes: string | null;
   projectType: { id: string; name: string };
   createdBy: UserSummary;
   // Whoever's on the hook for the project as a whole — a lighter-weight alternative to

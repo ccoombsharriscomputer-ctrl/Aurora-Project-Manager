@@ -219,6 +219,20 @@
     "scheduleFollowUp": "Programmer un suivi",
     "completed": "Terminé"
   },
+  "schedule": {
+    "title": "Échéancier",
+    "nextUp": "Prochaine étape : {{name}}, {{date}}",
+    "allDone": "Tout ce qui a une date est terminé",
+    "done": "terminé",
+    "today": "aujourd'hui",
+    "inDays": "dans {{count}} j",
+    "daysOverdue": "{{count}} j de retard",
+    "tasksDone": "{{done}} tâches sur {{total}} terminées",
+    "hint": "Construit à partir des dates d'échéance des tâches : chaque point est un sous-projet, à sa dernière échéance. Cliquez sur un point pour l'ouvrir.",
+    "notesTitle": "Échéancier et notes",
+    "notesPlaceholder": "Visites sur place, semaines de gel, plans de bascule, qui appeler…",
+    "notesEmpty": "Rien ici pour l'instant. Ajoutez les visites sur place, les semaines de gel ou tout ce que les dates ne disent pas."
+  },
   "subProjectDetail": {
     "newTask": "Nouvelle tâche",
     "title": "Titre",

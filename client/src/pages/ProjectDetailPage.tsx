@@ -1,4 +1,5 @@
 import { ContractLinesCard } from "../components/ContractLines";
+import { ScheduleNotesCard, ScheduleStrip } from "../components/ProjectSchedule";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -649,6 +650,8 @@ export function ProjectDetailPage() {
       </div>
       {duplicateError && <div className="error-text">{duplicateError}</div>}
 
+      <ScheduleStrip projectId={project.id} />
+
       <ContractLinesCard projectId={project.id} />
 
       <div className="dashboard-grid">
@@ -693,7 +696,10 @@ export function ProjectDetailPage() {
         </div>
 
         <div>
-          <MembersPanel project={project} allUsers={allUsers ?? []} />
+          <ScheduleNotesCard project={project} />
+          <div style={{ marginTop: 16 }}>
+            <MembersPanel project={project} allUsers={allUsers ?? []} />
+          </div>
           <div style={{ marginTop: 16 }}>
             <AttachmentsPanel projectId={project.id} />
           </div>

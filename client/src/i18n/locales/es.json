@@ -219,6 +219,20 @@
     "scheduleFollowUp": "Programar seguimiento",
     "completed": "Completado"
   },
+  "schedule": {
+    "title": "Cronograma",
+    "nextUp": "Siguiente: {{name}}, {{date}}",
+    "allDone": "Todo lo que tiene fecha está terminado",
+    "done": "listo",
+    "today": "hoy",
+    "inDays": "en {{count}} d",
+    "daysOverdue": "{{count}} d de retraso",
+    "tasksDone": "{{done}} de {{total}} tareas terminadas",
+    "hint": "Se arma con las fechas límite de las tareas: cada punto es un subproyecto, en su última fecha límite. Haz clic en uno para abrirlo.",
+    "notesTitle": "Cronograma y notas",
+    "notesPlaceholder": "Visitas en sitio, semanas sin actividad, planes de cambio, a quién llamar…",
+    "notesEmpty": "Aún no hay nada aquí. Agrega visitas en sitio, semanas sin actividad o lo que las fechas no dicen."
+  },
   "subProjectDetail": {
     "newTask": "Nueva tarea",
     "title": "Título",

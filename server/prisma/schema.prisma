@@ -246,6 +246,10 @@ model Project {
   // list, name kept alongside so the page doesn't need a TeamSupport call to show it.
   teamSupportCustomerId   String?
   teamSupportCustomerName String?
+  // Free-text schedule and notes shown on the project page (onsite visits, blackout weeks, and
+  // anything else dates alone can't say). The dated timeline beside it is computed from task
+  // due dates, not stored.
+  scheduleNotes          String?
   projectTypeId          String
   projectType            ProjectType @relation(fields: [projectTypeId], references: [id])
   softwareLineId         String

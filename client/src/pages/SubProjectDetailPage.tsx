@@ -9,6 +9,7 @@ import { extractErrorMessage, useAuth } from "../context/AuthContext";
 import { useOpenTabs } from "../context/OpenTabsContext";
 import { formatDueDate, formatMinutes } from "../utils/format";
 import { CalendarOption } from "../components/CalendarOption";
+import { downloadCsv } from "../utils/csv";
 
 const COLUMNS: { status: Task["status"]; labelKey: string }[] = [
   { status: "TODO", labelKey: "common.statusTodo" },
@@ -21,6 +22,17 @@ function priorityLabel(t: TFunction, priority: TaskPriority): string {
   if (priority === "LOW") return t("common.priorityLow");
   if (priority === "HIGH") return t("common.priorityHigh");
   return t("common.priorityMedium");
+}
+
+function statusLabel(t: TFunction, status: Task["status"]): string {
+  if (status === "IN_PROGRESS") return t("common.statusInProgress");
+  if (status === "DONE") return t("common.statusDone");
+  if (status === "NA") return t("common.statusNA");
+  return t("common.statusTodo");
+}
+
+function fileSafe(name: string): string {
+  return name.replace(/[\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function NewTaskForm({ subProjectId, members }: { subProjectId: string; members: UserSummary[] }) {
@@ -257,6 +269,23 @@ export function SubProjectDetailPage() {
     return <div className="muted">{t("subProjectDetail.loadingSubProject")}</div>;
   }
 
+  // One row per task, in the order shown on the page, as a CSV that Excel opens.
+  function exportTasks() {
+    if (!subProject || !tasks) return;
+    const subName = subProject.name || subProject.checklistItem.name;
+    const day = (iso: string | null) => (iso ? iso.slice(0, 10) : "");
+    downloadCsv(`${fileSafe(`${subProject.project.name} - ${subName}`)}.csv`, tasks, [
+      { header: t("reports.col.title"), value: (x) => x.title },
+      { header: t("reports.col.status"), value: (x) => statusLabel(t, x.status) },
+      { header: t("reports.col.assignee"), value: (x) => x.assignee?.name ?? t("subProjectDetail.unassigned") },
+      { header: t("reports.col.priority"), value: (x) => priorityLabel(t, x.priority) },
+      { header: t("reports.col.dueDate"), value: (x) => day(x.dueDate) },
+      { header: t("reports.col.completedAt"), value: (x) => day(x.completedAt) },
+      { header: t("reports.col.naReason"), value: (x) => x.naReason ?? "" },
+      { header: t("reports.col.hoursLogged"), value: (x) => Math.round(((x.loggedMinutes ?? 0) / 60) * 100) / 100 },
+    ]);
+  }
+
   return (
     <div>
       <div className="page-header page-header-plain">
@@ -267,7 +296,12 @@ export function SubProjectDetailPage() {
           <h1 style={{ marginTop: 6 }}>{subProject.name || subProject.checklistItem.name}</h1>
           {subProject.name && <p className="muted" style={{ margin: "4px 0 0" }}>{subProject.checklistItem.name}</p>}
         </div>
-        <NewTaskForm subProjectId={subProject.id} members={subProject.project.members} />
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+          <button className="btn" disabled={!tasks || tasks.length === 0} onClick={exportTasks}>
+            {t("reports.exportCsv")}
+          </button>
+          <NewTaskForm subProjectId={subProject.id} members={subProject.project.members} />
+        </div>
       </div>
 
       {tasksLoading && <p className="muted">{t("subProjectDetail.loadingTasks")}</p>}

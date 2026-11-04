@@ -219,6 +219,20 @@
     "scheduleFollowUp": "Schedule follow-up",
     "completed": "Completed"
   },
+  "schedule": {
+    "title": "Schedule",
+    "nextUp": "Next up: {{name}}, {{date}}",
+    "allDone": "Everything dated is done",
+    "done": "done",
+    "today": "today",
+    "inDays": "in {{count}}d",
+    "daysOverdue": "{{count}}d overdue",
+    "tasksDone": "{{done}} of {{total}} tasks done",
+    "hint": "Built from task due dates: each dot is a sub-project, at its last due date. Click one to open it.",
+    "notesTitle": "Schedule and notes",
+    "notesPlaceholder": "Onsite visits, blackout weeks, cutover plans, who to call…",
+    "notesEmpty": "Nothing here yet. Add onsite visits, blackout weeks, or anything dates can’t say."
+  },
   "subProjectDetail": {
     "newTask": "New task",
     "title": "Title",

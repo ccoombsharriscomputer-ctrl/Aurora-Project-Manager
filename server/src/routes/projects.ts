@@ -479,6 +479,7 @@ const updateSchema = z.object({
   teamSupportTicketNumber: z.string().max(50).nullable().optional(),
   teamSupportCustomerId: z.string().max(50).nullable().optional(),
   teamSupportCustomerName: z.string().max(200).nullable().optional(),
+  scheduleNotes: z.string().max(4000).nullable().optional(),
   archived: z.boolean().optional(),
   assigneeId: z.string().min(1).nullable().optional(),
 });
@@ -538,6 +539,9 @@ router.patch("/:id", blockReadOnly, async (req, res) => {
   }
   if (rest.teamSupportCustomerId !== undefined && rest.teamSupportCustomerId !== project.teamSupportCustomerId) {
     changedFields.push("customer");
+  }
+  if (rest.scheduleNotes !== undefined && rest.scheduleNotes !== project.scheduleNotes) {
+    changedFields.push("schedule notes");
   }
   if (changedFields.length > 0) {
     await logActivity({
@@ -751,6 +755,48 @@ router.delete("/:id/members/:userId", blockReadOnly, async (req, res) => {
     .catch(() => null);
   emitUpdate({ scope: "project", projectId: req.params.id });
   res.status(204).send();
+});
+
+// The project page's schedule strip: one milestone per sub-project that has dated tasks, placed
+// at that sub-project's last task due date (when the piece should be finished). Computed from
+// task due dates on every request, so it never needs maintaining by hand. N/A tasks are left out,
+// the same way progress counts leave them out.
+router.get("/:id/schedule", async (req, res) => {
+  const project = await loadProjectInScope(req.params.id, effectiveSoftwareLineId(req.user!));
+  if (!project) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+
+  const [subProjects, tasks] = await Promise.all([
+    prisma.subProject.findMany({
+      where: { projectId: project.id },
+      include: { checklistItem: { select: { name: true } } },
+    }),
+    prisma.task.findMany({
+      where: { projectId: project.id, status: { not: "NA" } },
+      select: { subProjectId: true, status: true, dueDate: true },
+    }),
+  ]);
+
+  const milestones = subProjects
+    .map((sp) => {
+      const own = tasks.filter((t) => t.subProjectId === sp.id);
+      const dates = own.flatMap((t) => (t.dueDate ? [t.dueDate.getTime()] : []));
+      if (dates.length === 0) return null;
+      const doneTasks = own.filter((t) => t.status === "DONE").length;
+      return {
+        subProjectId: sp.id,
+        name: sp.name || sp.checklistItem.name,
+        date: new Date(Math.max(...dates)).toISOString(),
+        totalTasks: own.length,
+        doneTasks,
+        complete: own.length > 0 && doneTasks === own.length,
+      };
+    })
+    .filter((m): m is NonNullable<typeof m> => m !== null)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  res.json(milestones);
 });
 
 router.get("/:id/sub-projects", async (req, res) => {
