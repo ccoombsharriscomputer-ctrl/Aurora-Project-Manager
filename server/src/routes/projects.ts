@@ -273,16 +273,31 @@ router.post("/parse-contract", blockReadOnly, parseContractUpload.single("file")
     prisma.checklistItem.findMany({ where: { softwareLineId: lineId, active: true } }),
   ]);
 
+  // Cloudflare (in front of the app) answers HTTP 524 if the app hasn't started responding within
+  // 100 seconds, and reading a long or scanned contract can take longer than that. So the
+  // response starts right away (200, JSON) and a space goes out every few seconds while Claude
+  // works — JSON ignores leading whitespace, and Cloudflare keeps waiting as long as bytes
+  // arrive. The cost: once the response has started the status code can't change, so a failure
+  // is sent as `{ "error": "..." }` with HTTP 200, and the client treats that as the error.
+  res.status(200).type("application/json");
+  res.flushHeaders();
+  const keepAlive = setInterval(() => res.write(" "), 10_000);
+  const finish = (body: unknown) => {
+    clearInterval(keepAlive);
+    res.end(JSON.stringify(body));
+  };
+  // If the person closes the tab or navigates away, stop pinging a dead connection.
+  res.on("close", () => clearInterval(keepAlive));
+
   try {
     const extracted = await extractProjectDetailsFromContract(req.file.buffer, projectTypes, products);
-    res.json(extracted);
+    finish(extracted);
   } catch (err) {
     if (err instanceof Error && err.message === "ANTHROPIC_API_KEY is not configured") {
-      return res
-        .status(503)
-        .json({ error: "Contract extraction isn't set up yet — ask an admin to configure ANTHROPIC_API_KEY." });
+      return finish({ error: "Contract extraction isn't set up yet — ask an admin to configure ANTHROPIC_API_KEY." });
     }
-    res.status(502).json({ error: "Couldn't extract details from this contract. Try again, or fill in the form manually." });
+    console.error(`[contract] extraction failed: ${err instanceof Error ? err.message : err}`);
+    finish({ error: "Couldn't extract details from this contract. Try again, or fill in the form manually." });
   }
 });
 

@@ -161,7 +161,10 @@ export async function extractProjectDetailsFromContract(
     throw new Error("ANTHROPIC_API_KEY is not configured");
   }
 
-  const client = new Anthropic({ apiKey, timeout: 90_000 });
+  // Reading a long or scanned contract can take well over a minute. Each attempt gets 100s and
+  // there is one retry, so the worst case (~3.5 min) stays under Azure's 230s limit; the route
+  // keeps the browser connection alive meanwhile (see keepAliveJson in routes/projects.ts).
+  const client = new Anthropic({ apiKey, timeout: 100_000, maxRetries: 1 });
   const message = await client.messages.create({
     model: process.env.CONTRACT_MODEL || "claude-sonnet-5",
     max_tokens: 4000,

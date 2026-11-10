@@ -214,7 +214,13 @@ export function ProjectsPage() {
   });
 
   const parseContract = useMutation({
-    mutationFn: (form: FormData) => api.postForm<ExtractedProjectDetails>("/projects/parse-contract", form),
+    mutationFn: async (form: FormData) => {
+      // The server starts its answer before Claude has finished (to keep Cloudflare from timing
+      // out on a long contract), so a failure arrives as { error } with HTTP 200.
+      const result = await api.postForm<ExtractedProjectDetails | { error: string }>("/projects/parse-contract", form);
+      if ("error" in result) throw new Error(result.error);
+      return result;
+    },
     onSuccess: (result) => {
       if (result.name) setName(result.name);
       if (result.description) setDescription(result.description);
