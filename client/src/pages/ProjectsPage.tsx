@@ -103,7 +103,9 @@ export function ProjectsPage() {
   const filteredProjects = (projects ?? []).filter(
     (p) =>
       (!showArchived || p.archivedAt) &&
-      (!showCompleted || p.completedAt) &&
+      // Completed projects stay out of the list until the box is ticked (which then shows only them),
+      // except under "archived only", where a completed-and-archived project is still archived.
+      (showCompleted ? p.completedAt : showArchived || !p.completedAt) &&
       (!filterProjectTypeId || p.projectType.id === filterProjectTypeId) &&
       (!filterAssigneeId || p.assignee?.id === filterAssigneeId)
   );
