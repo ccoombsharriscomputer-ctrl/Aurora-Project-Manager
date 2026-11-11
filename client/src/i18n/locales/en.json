@@ -174,7 +174,10 @@
     "allAssignees": "All assignees",
     "assignProject": "Assign to",
     "assignProjectHint": "Assigning the project adds them as a member if they aren't one already.",
-    "assignedTo": "Assigned to {{name}}"
+    "assignedTo": "Assigned to {{name}}",
+    "completed": "Completed",
+    "showCompleted": "Show only completed projects",
+    "noCompletedProjects": "No completed projects match."
   },
   "projectDetail": {
     "newSubProject": "New sub-project",
@@ -217,7 +220,10 @@
     "followUps": "Follow-ups",
     "noFollowUpsYet": "No follow-ups scheduled yet.",
     "scheduleFollowUp": "Schedule follow-up",
-    "completed": "Completed"
+    "completed": "Completed",
+    "completeProject": "Project completed",
+    "reopenProject": "Reopen project",
+    "completeBlocked": "{{count}} task(s) still open: mark every task Done or N/A first"
   },
   "schedule": {
     "title": "Schedule",

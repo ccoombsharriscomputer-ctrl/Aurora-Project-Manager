@@ -174,7 +174,10 @@
     "allAssignees": "Todos los responsables",
     "assignProject": "Asignar a",
     "assignProjectHint": "Al asignar el proyecto, esa persona se agrega como miembro si aún no lo es.",
-    "assignedTo": "Asignado a {{name}}"
+    "assignedTo": "Asignado a {{name}}",
+    "completed": "Completado",
+    "showCompleted": "Mostrar solo proyectos completados",
+    "noCompletedProjects": "Ningún proyecto completado coincide."
   },
   "projectDetail": {
     "newSubProject": "Nuevo subproyecto",
@@ -217,7 +220,10 @@
     "followUps": "Seguimientos",
     "noFollowUpsYet": "Aún no hay seguimientos programados.",
     "scheduleFollowUp": "Programar seguimiento",
-    "completed": "Completado"
+    "completed": "Completado",
+    "completeProject": "Proyecto completado",
+    "reopenProject": "Reabrir proyecto",
+    "completeBlocked": "Aún hay {{count}} tarea(s) abierta(s): marque cada tarea como Hecha o N/A primero"
   },
   "schedule": {
     "title": "Cronograma",

@@ -208,6 +208,10 @@ export interface Project {
   assignee: { id: string; name: string } | null;
   createdAt: string;
   archivedAt: string | null;
+  // Set once someone clicks "Project completed".
+  completedAt: string | null;
+  // Tasks not yet Done or N/A (sent with a single project, not the list).
+  openTasks?: number;
   members: ProjectMember[];
   totalTasks: number;
   doneTasks: number;

@@ -65,6 +65,7 @@ router.get("/", async (req, res) => {
         assignee: p.assignee,
         createdAt: p.createdAt,
         archivedAt: p.archivedAt,
+        completedAt: p.completedAt,
         members: p.members.map((m) => ({ ...m.user, role: m.role })),
         totalTasks: totalCount,
         doneTasks: doneCount,
@@ -315,8 +316,11 @@ router.get("/:id", async (req, res) => {
   if (!project || project.softwareLineId !== lineId) {
     return res.status(404).json({ error: "Project not found" });
   }
+  // How many tasks still stand between the project and "Project completed" (anything not Done or N/A).
+  const openTasks = await prisma.task.count({ where: { projectId: project.id, status: { notIn: ["DONE", "NA"] } } });
   res.json({
     ...project,
+    openTasks,
     members: project.members.map((m) => ({ ...m.user, role: m.role })),
   });
 });
@@ -496,6 +500,8 @@ const updateSchema = z.object({
   teamSupportCustomerName: z.string().max(200).nullable().optional(),
   scheduleNotes: z.string().max(4000).nullable().optional(),
   archived: z.boolean().optional(),
+  // true = mark completed (refused while any task is still open); false = reopen.
+  completed: z.boolean().optional(),
   assigneeId: z.string().min(1).nullable().optional(),
 });
 
@@ -534,10 +540,23 @@ router.patch("/:id", blockReadOnly, async (req, res) => {
     }
   }
 
-  const { archived, ...rest } = parsed.data;
+  const { archived, completed, ...rest } = parsed.data;
   const data: Record<string, unknown> = { ...rest };
   if (archived !== undefined) {
     data.archivedAt = archived ? new Date() : null;
+  }
+  // Completing is checked here, not just by the greyed-out button, so it holds for any caller.
+  const completionChanged = completed !== undefined && completed !== (project.completedAt !== null);
+  if (completed === true && completionChanged) {
+    const openTasks = await prisma.task.count({ where: { projectId: project.id, status: { notIn: ["DONE", "NA"] } } });
+    if (openTasks > 0) {
+      return res.status(400).json({
+        error: `${openTasks} task${openTasks === 1 ? " is" : "s are"} still open. Mark every task Done or N/A first.`,
+      });
+    }
+  }
+  if (completionChanged) {
+    data.completedAt = completed ? new Date() : null;
   }
 
   const updated = await prisma.project.update({
@@ -575,6 +594,15 @@ router.patch("/:id", blockReadOnly, async (req, res) => {
       message: newAssignee
         ? `${req.user!.name} assigned project "${updated.name}" to ${newAssignee.name}`
         : `${req.user!.name} removed the assignee from project "${updated.name}"`,
+      userId: req.user!.id,
+      softwareLineId: project.softwareLineId,
+      projectId: project.id,
+    });
+  }
+  if (completionChanged) {
+    await logActivity({
+      type: "PROJECT_UPDATED",
+      message: `${req.user!.name} ${completed ? "marked project" : "reopened project"} "${updated.name}"${completed ? " completed" : ""}`,
       userId: req.user!.id,
       softwareLineId: project.softwareLineId,
       projectId: project.id,

@@ -48,6 +48,7 @@ export function ProjectsPage() {
   const { user, canWrite } = useAuth();
   const queryClient = useQueryClient();
   const [showArchived, setShowArchived] = useState(false);
+  const [showCompleted, setShowCompleted] = useState(false);
   const [filterProjectTypeId, setFilterProjectTypeId] = useState("");
   const [filterAssigneeId, setFilterAssigneeId] = useState("");
   const [sort, setSort] = useState<ProjectSortState | null>(null);
@@ -102,6 +103,7 @@ export function ProjectsPage() {
   const filteredProjects = (projects ?? []).filter(
     (p) =>
       (!showArchived || p.archivedAt) &&
+      (!showCompleted || p.completedAt) &&
       (!filterProjectTypeId || p.projectType.id === filterProjectTypeId) &&
       (!filterAssigneeId || p.assignee?.id === filterAssigneeId)
   );
@@ -278,6 +280,10 @@ export function ProjectsPage() {
           <label className="gap-8" style={{ cursor: "pointer" }}>
             <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
             <span>{t("projects.showArchived")}</span>
+          </label>
+          <label className="gap-8" style={{ cursor: "pointer" }}>
+            <input type="checkbox" checked={showCompleted} onChange={(e) => setShowCompleted(e.target.checked)} />
+            <span>{t("projects.showCompleted")}</span>
           </label>
           {canWrite && (
             <button className="btn btn-primary" onClick={() => setShowForm((v) => !v)}>
@@ -467,7 +473,9 @@ export function ProjectsPage() {
       {isLoading && <p className="muted">{t("projects.loadingProjects")}</p>}
       {!isLoading && projects?.length === 0 && <p className="muted">{t("projects.noProjectsYet")}</p>}
       {!isLoading && (projects?.length ?? 0) > 0 && filteredProjects.length === 0 && (
-        <p className="muted">{t(showArchived ? "projects.noArchivedProjects" : "projects.noProjectsMatchFilter")}</p>
+        <p className="muted">
+          {t(showCompleted ? "projects.noCompletedProjects" : showArchived ? "projects.noArchivedProjects" : "projects.noProjectsMatchFilter")}
+        </p>
       )}
 
       {view === "grid" ? (
@@ -478,6 +486,7 @@ export function ProjectsPage() {
               <Link key={p.id} to={`/projects/${p.id}`} className="card project-card">
                 <div className="flex-between">
                   <h3>{p.name}</h3>
+                  {p.completedAt && <span className="badge badge-completed">{t("projects.completed")}</span>}
                   {p.archivedAt && <span className="badge badge-archived">{t("projects.archived")}</span>}
                 </div>
                 <p className="muted" style={{ fontSize: 12, margin: "-4px 0 8px" }}>
@@ -525,6 +534,11 @@ export function ProjectsPage() {
                     <tr key={p.id}>
                       <td>
                         <Link to={`/projects/${p.id}`}>{p.name}</Link>
+                        {p.completedAt && (
+                          <span className="badge badge-completed" style={{ marginLeft: 8 }}>
+                            {t("projects.completed")}
+                          </span>
+                        )}
                         {p.archivedAt && (
                           <span className="badge badge-archived" style={{ marginLeft: 8 }}>
                             {t("projects.archived")}

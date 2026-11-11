@@ -489,6 +489,7 @@ export function ProjectDetailPage() {
             <>
               <div className="gap-8">
                 <h1 style={{ margin: 0 }}>{project.name}</h1>
+                {project.completedAt && <span className="badge badge-completed">{t("projects.completed")}</span>}
                 {project.archivedAt && <span className="badge badge-archived">{t("projects.archived")}</span>}
               </div>
               <p className="muted" style={{ margin: "4px 0 0" }}>
@@ -623,6 +624,20 @@ export function ProjectDetailPage() {
               }}
             >
               {t("projectDetail.editProject")}
+            </button>
+          )}
+          {canWrite && (
+            <button
+              className="btn"
+              onClick={() => updateProject.mutate({ completed: !project.completedAt })}
+              disabled={updateProject.isPending || (!project.completedAt && (project.openTasks ?? 1) > 0)}
+              title={
+                !project.completedAt && (project.openTasks ?? 1) > 0
+                  ? t("projectDetail.completeBlocked", { count: project.openTasks ?? 0 })
+                  : undefined
+              }
+            >
+              {project.completedAt ? t("projectDetail.reopenProject") : t("projectDetail.completeProject")}
             </button>
           )}
           {canWrite && (

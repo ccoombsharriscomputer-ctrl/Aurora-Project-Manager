@@ -174,7 +174,10 @@
     "allAssignees": "Tous les responsables",
     "assignProject": "Assigner à",
     "assignProjectHint": "Assigner le projet ajoute cette personne comme membre si elle ne l'est pas déjà.",
-    "assignedTo": "Assigné à {{name}}"
+    "assignedTo": "Assigné à {{name}}",
+    "completed": "Terminé",
+    "showCompleted": "Afficher seulement les projets terminés",
+    "noCompletedProjects": "Aucun projet terminé ne correspond."
   },
   "projectDetail": {
     "newSubProject": "Nouveau sous-projet",
@@ -217,7 +220,10 @@
     "followUps": "Suivis",
     "noFollowUpsYet": "Aucun suivi programmé pour le moment.",
     "scheduleFollowUp": "Programmer un suivi",
-    "completed": "Terminé"
+    "completed": "Terminé",
+    "completeProject": "Projet terminé",
+    "reopenProject": "Rouvrir le projet",
+    "completeBlocked": "{{count}} tâche(s) encore ouverte(s) : marquez d’abord chaque tâche Terminée ou S.O."
   },
   "schedule": {
     "title": "Échéancier",

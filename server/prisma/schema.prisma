@@ -258,6 +258,8 @@ model Project {
   createdBy              User        @relation("ProjectCreatedBy", fields: [createdById], references: [id])
   createdAt              DateTime    @default(now())
   archivedAt             DateTime?
+  // Set when someone clicks "Project completed" (only allowed once every task is Done or N/A).
+  completedAt            DateTime?
   // Whoever is on the hook for the project as a whole — a lighter-weight alternative to
   // assigning every task individually when one person is handling the entire engagement.
   // Purely informational: it doesn't touch any task's own assigneeId, and isn't required to
